@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>As 100 perguntas para um namoro</title>
+<style>
+:root {
+  --vinho: #781b35;
+  --vermelho: #b52c4b;
+  --fundo: #100d0f;
+  --card: #1d171a;
+  --texto: #f5e9ed;
+  --suave: #bdaab1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: Georgia, serif;
+  min-height: 100vh;
+}
+main {
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+  padding: 30px 22px 50px;
+}
+.rosa {
+  text-align: center;
+  color: #c94b68;
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+h1 {
+  text-align: center;
+  font-size: 30px;
+  line-height: 1.3;
+  color: #f5dce4;
+  font-weight: normal;
+}
+.sub {
+  text-align: center;
+  color: var(--suave);
+  line-height: 1.7;
+  font-size: 15px;
+}
+.linha {
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--vinho), transparent);
+  margin: 25px 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid #48232f;
+  border-radius: 15px;
+  padding: 24px;
+  margin-top: 22px;
+}
+.categoria {
+  color: #d77b91;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.progresso {
+  background: #38252d;
+  height: 7px;
+  border-radius: 20px;
+  margin: 15px 0 25px;
+  overflow: hidden;
+}
+#barra {
+  height: 100%;
+  width: 1%;
+  background: #a52c4c;
+  transition: .3s;
+}
+#numero {
+  color: #c77b90;
+  font-size: 13px;
+}
+#pergunta {
+  font-size: 23px;
+  line-height: 1.5;
+  font-weight: normal;
+  margin: 20px 0;
+}
+textarea {
+  width: 100%;
+  min-height: 135px;
+  resize: vertical;
+  background: #120f11;
+  border: 1px solid #59303d;
+  border-radius: 10px;
+  color: white;
+  padding: 15px;
+  font: 15px Georgia, serif;
+  outline: none;
+}
+textarea:focus { border-color: #c04c6b; }
+.botoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 14px 18px;
+  background: var(--vinho);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: Georgia, serif;
+}
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+#voltar { background: #39232c; }
+#avancar { flex: 1; }
+.final { text-align: center; }
+.final h2 {
+  font-size: 27px;
+  color: #e5a0b2;
+  font-weight: normal;
+}
+.final p { line-height: 1.8; color: var(--suave); }
+.oculto { display: none; }
+.rodape {
+  text-align: center;
+  color: #846a74;
+  font-size: 12px;
+  margin-top: 35px;
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="rosa">🌹</div>
+  <h1>As 100 perguntas<br>para um namoro</h1>
+  <p class="sub">
+    Conhecer alguém vai muito além das palavras.<br>
+    É sobre valores, atitudes, escolhas e sentimentos.
+  </p>
+  <div class="linha"></div>
+
+  <section id="inicio" class="card">
+    <div class="rosa">🥀</div>
+    <h2 style="text-align:center;font-weight:normal">
+      Antes de começar...
+    </h2>
+    <p class="sub">
+      Responda com sinceridade. Não existem respostas
+      perfeitas, mas existem respostas que revelam
+      muito sobre quem somos.
+    </p>
+    <button style="width:100%;margin-top:20px"
+      onclick="comecar()">Começar as perguntas</button>
+  </section>
+
+  <section id="quiz" class="card oculto">
+    <div class="categoria" id="categoria"></div>
+    <div id="numero"></div>
+    <div class="progresso"><div id="barra"></div></div>
+    <h2 id="pergunta"></h2>
+    <textarea id="resposta"
+      placeholder="Escreva sua resposta com sinceridade..."></textarea>
+    <div class="botoes">
+      <button id="voltar" onclick="mudar(-1)">Voltar</button>
+      <button id="avancar" onclick="mudar(1)">Próxima pergunta</button>
+    </div>
+  </section>
+
+  <section id="fim" class="card final oculto">
+    <div class="rosa">🌹</div>
+    <h2>Você chegou ao fim.</h2>
+    <p>Agora, suas respostas falarão por você.</p>
+    <p>Obrigado por dedicar seu tempo a essas 100 perguntas.</p>
+    <button onclick="enviar()">Finalizar respostas</button>
+    <p id="aviso"></p>
+  </section>
+
+  <div class="rodape">
+    AS 100 PERGUNTAS PARA UM NAMORO<br>
+    Feito para conhecer além das aparências. 🥀
+  </div>
+</main>
+
+<script>
+const endpoint = "";
+
+const categorias = [
+["Caráter e valores",[
+"Quais são os três valores que você nunca abriria mão?",
+"O que significa ter caráter para você?",
+"Você acredita que uma pessoa pode mudar de verdade?",
+"O que você faz quando ninguém está olhando?",
+"Qual atitude faz você perder o respeito por alguém?",
+"Você costuma reconhecer quando está errado?",
+"O que é honestidade dentro de um relacionamento?",
+"Você já defendeu alguém mesmo sem ganhar nada com isso?",
+"Até onde você iria para defender seus princípios?",
+"O que define uma pessoa de bom caráter?"
+]],
+["Maturidade emocional",[
+"Como você costuma reagir quando está frustrado?",
+"Você consegue conversar quando está chateado?",
+"Qual foi a última coisa que fez você amadurecer?",
+"Você sabe pedir desculpas sem procurar justificativas?",
+"Como lida com críticas?",
+"Você costuma agir por impulso ou pensar antes?",
+"O que significa assumir responsabilidade pelos próprios atos?",
+"Como reage quando as coisas não acontecem como planejou?",
+"Você consegue admitir que precisa de ajuda?",
+"O que ainda precisa melhorar em você?"
+]],
+["Relacionamento e amor",[
+"O que significa amar alguém para você?",
+"O que você espera de uma namorada?",
+"Qual é a diferença entre gostar e amar?",
+"Você acredita em fidelidade mesmo quando ninguém está vendo?",
+"O que não pode faltar em um relacionamento?",
+"Você prefere demonstrar amor com palavras ou atitudes?",
+"Qual é o seu maior medo dentro de um relacionamento?",
+"O que faz um relacionamento durar?",
+"Você acredita que o amor sozinho é suficiente?",
+"Como imagina um relacionamento saudável?"
+]],
+["Respeito e limites",[
+"O que significa respeitar os limites de alguém?",
+"Você respeitaria uma decisão da sua parceira mesmo discordando?",
+"Como reage quando alguém diz não para você?",
+"Você considera ciúmes uma prova de amor?",
+"Qual é a sua opinião sobre privacidade no relacionamento?",
+"Você acha correto exigir senhas e acesso ao celular?",
+"Como agiria se sua parceira discordasse de você em público?",
+"Existe alguma brincadeira que você considera desrespeitosa?",
+"Você consegue respeitar o espaço individual de quem ama?",
+"O que jamais deveria ser tolerado em um namoro?"
+]],
+["Comunicação",[
+"Você prefere conversar imediatamente ou esperar se acalmar?",
+"Como demonstra quando alguma coisa incomoda você?",
+"Você costuma ouvir para compreender ou para responder?",
+"Consegue conversar sobre assuntos difíceis?",
+"Como reagiria se sua parceira interpretasse algo errado?",
+"Você costuma guardar sentimentos?",
+"O que faz quando percebe que magoou alguém?",
+"Qual a importância da sinceridade mesmo em conversas difíceis?",
+"Você consegue expressar suas necessidades sem cobrar?",
+"Como podemos resolver uma conversa que não está dando certo?"
+]],
+["Ciúmes e confiança",[
+"O que significa confiar em alguém?",
+"Qual é a diferença entre cuidado e controle?",
+"Você sente dificuldade em confiar nas pessoas?",
+"Como reagiria se sua parceira tivesse amizades próprias?",
+"Você acredita que confiança precisa ser conquistada?",
+"O que considera uma quebra de confiança?",
+"Você conseguiria reconstruir a confiança depois de uma mentira?",
+"Como lida com inseguranças?",
+"Você acha saudável fiscalizar a vida da pessoa amada?",
+"O que faria para transmitir segurança em um relacionamento?"
+]],
+["Responsabilidade e futuro",[
+"Quais são seus principais objetivos de vida?",
+"Como você organiza suas responsabilidades?",
+"O que significa ser uma pessoa independente?",
+"Qual é sua relação com dinheiro e planejamento?",
+"Você pretende construir uma família algum dia?",
+"Como imagina sua vida daqui a cinco anos?",
+"Qual importância dá aos estudos e ao trabalho?",
+"Você costuma cumprir o que promete?",
+"Como dividiria responsabilidades dentro de uma casa?",
+"O que significa construir um futuro ao lado de alguém?"
+]],
+["Ego e humildade",[
+"Você tem dificuldade em reconhecer quando alguém tem razão?",
+"O que faz quando seu orgulho atrapalha uma conversa?",
+"Você consegue comemorar as conquistas de outras pessoas?",
+"Como reage quando recebe um não?",
+"Você acredita que pedir desculpas diminui alguém?",
+"Já deixou de admitir um erro por orgulho?",
+"O que significa humildade para você?",
+"Você costuma comparar sua vida com a dos outros?",
+"Como reage quando alguém aponta um defeito seu?",
+"O que é mais importante: vencer uma discussão ou resolver um problema?"
+]],
+["Conflitos e decisões",[
+"Como você costuma agir durante uma discussão?",
+"Você acredita que levantar a voz resolve alguma coisa?",
+"Como reagiria se sua parceira cometesse um erro?",
+"Você prefere resolver conflitos ou esperar que desapareçam?",
+"O que faria se os dois tivessem opiniões completamente diferentes?",
+"Você consegue separar raiva de decisões importantes?",
+"Como agiria diante de uma situação injusta?",
+"Quando considera necessário pedir ajuda?",
+"Você acredita que todo conflito pode ser resolvido?",
+"O que jamais faria durante uma discussão?"
+]],
+["Intenções e sentimentos",[
+"O que você realmente procura em um namoro?",
+"Por que deseja compartilhar sua vida com alguém?",
+"Você está preparado para assumir um compromisso?",
+"O que significa ser leal?",
+"Qual é a sua maior expectativa no amor?",
+"Você acredita que sentimentos precisam ser acompanhados de atitudes?",
+"O que faria se percebesse que não está mais feliz no relacionamento?",
+"Como demonstra que alguém é importante para você?",
+"O que espera construir junto com uma pessoa?",
+"Por que alguém deveria confiar em você?"
+]]
+];
+
+const perguntas = categorias.flatMap((c,i)=>
+  c[1].map(p=>({categoria:c[0],texto:p}))
+);
+
+let atual = 0;
+let respostas = Array(100).fill("");
+
+function comecar(){
+ document.getElementById("inicio").classList.add("oculto");
+ document.getElementById("quiz").classList.remove("oculto");
+ mostrar();
+}
+function mostrar(){
+ const p=perguntas[atual];
+ document.getElementById("categoria").textContent=p.categoria;
+ document.getElementById("numero").textContent=
+   `Pergunta ${atual+1} de 100`;
+ document.getElementById("barra").style.width=
+   `${atual+1}%`;
+ document.getElementById("pergunta").textContent=p.texto;
+ document.getElementById("resposta").value=respostas[atual];
+ document.getElementById("voltar").disabled=atual===0;
+ document.getElementById("avancar").textContent=
+   atual===99?"Concluir":"Próxima pergunta";
+}
+function mudar(d){
+ respostas[atual]=document.getElementById("resposta").value;
+ if(d===1 && !respostas[atual].trim()){
+   alert("Escreva sua resposta antes de continuar.");
+   return;
+ }
+ atual+=d;
+ if(atual===100){
+   document.getElementById("quiz").classList.add("oculto");
+   document.getElementById("fim").classList.remove("oculto");
+   return;
+ }
+ mostrar();
+}
+async function enviar(){
+ respostas[atual]=document.getElementById("resposta")?.value || respostas[atual];
+ if(!endpoint){
+   document.getElementById("aviso").textContent=
+    "O envio privado será ativado na próxima etapa de configuração.";
+   return;
+ }
+ try{
+   await fetch(endpoint,{
+     method:"POST",
+     mode:"no-cors",
+     headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:JSON.stringify({
+       titulo:"As 100 perguntas para um namoro",
+       respostas:perguntas.map((p,i)=>({
+         pergunta:p.texto,
+         categoria:p.categoria,
+         resposta:respostas[i]
+       }))
+     })
+   });
+   document.getElementById("aviso").textContent=
+    "Solicitação de envio realizada.";
+ }catch(e){
+   document.getElementById("aviso").textContent=
+    "Não foi possível enviar. Tente novamente.";
+ }
+}
+</script>
+</body>
+</html>
